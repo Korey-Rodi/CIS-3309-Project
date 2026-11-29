@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Management;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -50,6 +51,38 @@ namespace CIS_3309_Term_Project
                 this.Close();
             }
         }
-        
+
+        private void chkAssetAutofill_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chkAssetAutofill.Checked)
+            {
+                try
+                {
+                    Asset specs = assetController.GetMachineSpecs();
+                    txtCPU.Text = specs.CPU;
+                    txtRam.Text = specs.Ram;
+                    txtOS.Text = specs.OS;
+                    txtStorage.Text = specs.Storage;
+                }
+                catch (ManagementException ex)
+                {
+                    MessageBox.Show("Could not read this computer's specs: " + ex.Message);
+                    chkAssetAutofill.Checked = false;
+                }
+                catch (SystemException ex)
+                {
+                    MessageBox.Show("Error: " + ex.Message);
+                    chkAssetAutofill.Checked = false;
+                }
+            }
+            else
+            {
+                // unchecking clears the autofilled fields
+                txtCPU.Text = "";
+                txtRam.Text = "";
+                txtOS.Text = "";
+                txtStorage.Text = "";
+            }
+        }
     }
 }

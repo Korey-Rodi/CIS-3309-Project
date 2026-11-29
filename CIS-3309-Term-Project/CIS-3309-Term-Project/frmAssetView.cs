@@ -5,6 +5,7 @@ using System.Data;
 using System.Data.OleDb;
 using System.Drawing;
 using System.Linq;
+using System.Management;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -88,7 +89,7 @@ namespace CIS_3309_Term_Project
             {
                 MessageBox.Show("Error: " + ex.Message);
             }
-        
+
         }
 
         private void frmAssetView_Load(object sender, EventArgs e)
@@ -174,6 +175,41 @@ namespace CIS_3309_Term_Project
             {
                 MessageBox.Show("Could not load image: " + ex.Message);
             }
+        }
+
+        private void chkAssetAutofill_CheckedChanged(object sender, EventArgs e)
+        {
+
+            if (chkAssetAutofill.Checked)
+            {
+                try
+                {
+                    Asset specs = myAssetController.GetMachineSpecs();
+                    txtCPU.Text = specs.CPU;
+                    txtRam.Text = specs.Ram;
+                    txtOS.Text = specs.OS;
+                    txtStorage.Text = specs.Storage;
+                }
+                catch (ManagementException ex)
+                {
+                    MessageBox.Show("Could not read this computer's specs: " + ex.Message);
+                    chkAssetAutofill.Checked = false;
+                }
+                catch (SystemException ex)
+                {
+                    MessageBox.Show("Error: " + ex.Message);
+                    chkAssetAutofill.Checked = false;
+                }
+            }
+            else
+            {
+                // unchecking puts back the asset's saved specs
+                txtCPU.Text = currentAsset.CPU;
+                txtRam.Text = currentAsset.Ram;
+                txtOS.Text = currentAsset.OS;
+                txtStorage.Text = currentAsset.Storage;
+            }
+
         }
     }
 }

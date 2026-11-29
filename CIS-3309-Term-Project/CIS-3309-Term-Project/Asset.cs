@@ -44,6 +44,5 @@ namespace CIS_3309_Term_Project
             this.Storage = storage;
             this.AssignedUserId = assignedUserId;
         }
-
     }
 }

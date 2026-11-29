@@ -5,6 +5,7 @@ using System.Data.OleDb;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Management;
 
 namespace CIS_3309_Term_Project
 {
@@ -222,6 +223,80 @@ namespace CIS_3309_Term_Project
             }
             return assets;
         }
+        // --WMI integration--
+        private ManagementObjectCollection WmiRunQuery(String strWQL)
+        {
+            ManagementObjectSearcher mySearcher = new ManagementObjectSearcher(strWQL);
+            return mySearcher.Get();
+        }
+
+        // WMI values can come back null so handle null.ToString() excpetions
+        // Also strips single quotes
+        private String WmiValue(object value)
+        {
+            if (value == null)
+            {
+                return "";
+            }
+            return value.ToString().Trim().Replace("'", "");
+        }
+
+        // scans computer and retruns asset object
+        public Asset GetMachineSpecs()
+        {
+            String CPU = "";
+            String Ram = "";
+            String OS = "";
+            String Storage = "";
+            String systemDrive = "";  // drive letter for the boot drive, probably C:
+            String diskIndex = "";    // drive that letter lives on
+
+            // ram, foreach stick of ram, size in bytes
+            decimal ramBytes = 0;
+            foreach (ManagementObject record in WmiRunQuery("SELECT Capacity FROM Win32_PhysicalMemory"))
+            {
+                ramBytes = ramBytes + Convert.ToDecimal(record["Capacity"]);
+            }
+            decimal ramGB = ramBytes / (1024m * 1024m * 1024m);
+            Ram = ramGB.ToString("0") + " GB";
+
+            // cpu
+            foreach (ManagementObject record in WmiRunQuery("SELECT Name FROM Win32_Processor"))
+            {
+                CPU = WmiValue(record["Name"]);
+            }
+
+            // os
+            foreach (ManagementObject record in WmiRunQuery("SELECT Caption, BuildNumber FROM Win32_OperatingSystem"))
+            {
+                OS = WmiValue(record["Caption"]) + " (Build " + WmiValue(record["BuildNumber"]) + ")";
+            }
+
+            // storage, getting drive letter
+            foreach (ManagementObject record in WmiRunQuery("SELECT SystemDrive FROM Win32_OperatingSystem"))
+            {
+                systemDrive = WmiValue(record["SystemDrive"]);
+            }
+
+            // storage, disk number
+            foreach (ManagementObject record in WmiRunQuery("ASSOCIATORS OF {Win32_LogicalDisk.DeviceID='" + systemDrive + "'} WHERE AssocClass = Win32_LogicalDiskToPartition"))
+            {
+                diskIndex = WmiValue(record["DiskIndex"]);
+            }
+
+            // storage, size and model
+            if (diskIndex != "")
+            {
+                foreach (ManagementObject record in WmiRunQuery("SELECT Model, Size FROM Win32_DiskDrive WHERE Index = " + diskIndex))
+                {
+                    decimal driveGB = Convert.ToDecimal(record["Size"]) / (1000m * 1000m * 1000m);
+                    Storage = driveGB.ToString("0") + " GB - " + WmiValue(record["Model"]);
+                }
+            }
+            // the rest of the fields come from the form when the user hits create, them being blank here is fine, didn't  like doing dictionary
+            return new Asset(0, "", "", DateTime.Now, Asset.State.In_Stock, "", "", CPU, Ram, OS, Storage, 0);
+        }
+
         // Asset Search Interface
         public interface ISearch
         {
