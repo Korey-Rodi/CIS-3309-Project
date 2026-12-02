@@ -54,6 +54,7 @@ namespace CIS_3309_Term_Project
         }
         public bool DeleteAsset(Asset asset)
         {
+            
             String assetId = asset.AssetID.ToString();
             UserExecuteQuery("DELETE FROM Assets WHERE AssetID = " + assetId + ";");
             LoadAssets();
@@ -65,13 +66,19 @@ namespace CIS_3309_Term_Project
 
             //C# int unassigned = 0, while db does "NULL" which inserts it as blank.
             String userAssignedIdValue = "NULL";
+            String stateDefault = "";
             if (asset.AssignedUserId != 0)
             {
                 userAssignedIdValue = asset.AssignedUserId.ToString();
+                stateDefault = "In_Use";
+            }
+            else
+            {
+                stateDefault = asset.AssetState.ToString();
             }
 
             UserExecuteQuery("UPDATE Assets SET " + "Make = '" + asset.Make + "', " + "Model = '" + asset.Model + "', " + "DateLastStateChange = '" + asset.Date.ToString("yyyy-MM-dd") + "', " +
-            "State = '" + asset.AssetState.ToString() + "', " + "Location = '" + asset.Location + "', " + "PictureAsset = '" + asset.AssetImage + "', " + "CPU = '" + asset.CPU + "', " +
+            "State = '" + stateDefault + "', " + "Location = '" + asset.Location + "', " + "PictureAsset = '" + asset.AssetImage + "', " + "CPU = '" + asset.CPU + "', " +
             "RAM = '" + asset.Ram + "', " + "OS = '" + asset.OS + "', " + "Storage = '" + asset.Storage + "', " +
             "AssignedUserID = " + userAssignedIdValue + " " + "WHERE AssetID = " + id + ";");
             LoadAssets();
