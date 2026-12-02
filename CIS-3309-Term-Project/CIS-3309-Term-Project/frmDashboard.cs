@@ -106,28 +106,17 @@ namespace CIS_3309_Term_Project
             // Populate pie chart of assets graph
             fpPieChart.Plot.Clear();
 
-            int totalAssets = assetCollection.GetAssetCount();
+            int inUseAssets = assetCollection.LoadInUse().Count;
+            int inStockAssets = assetCollection.LoadAvailable().Count;
             List<PieSlice> slices = new List<PieSlice>
             {
                 new PieSlice
                 {
-                    Value = totalAssets, FillColor = Colors.Orange, Label = "Total Assets " + totalAssets, LegendText = "Total Assets"
+                    Value = inUseAssets, FillColor = Colors.Orange, Label = "In Use " + inUseAssets, LegendText = "In Use"
                 },
                 new PieSlice
                 {
-                    Value = 5, FillColor = Colors.Green, Label = "In Stock", LegendText = "In Stock"
-                },
-                new PieSlice
-                {
-                    Value = 8, FillColor = Colors.Blue, Label = "In Use", LegendText = "In Use"
-                },
-                new PieSlice
-                {
-                    Value = 12, FillColor = Colors.Yellow, Label = "Broken", LegendText = "Broken"
-                },
-                new PieSlice
-                {
-                    Value = 5, FillColor = Colors.Red, Label = "Retired", LegendText = "Retired"
+                    Value = inStockAssets, FillColor = Colors.Green, Label = "In Stock " + inStockAssets, LegendText = "In Stock"
                 }
             };
 
@@ -136,7 +125,7 @@ namespace CIS_3309_Term_Project
             fpPieChart.Plot.FigureBackground.Color = Colors.AliceBlue;
             fpPieChart.Plot.Axes.Frameless();
             fpPieChart.Plot.HideGrid();
-            fpPieChart.Plot.ShowLegend();
+            fpPieChart.Plot.HideLegend();
             fpPieChart.Refresh();
         }
 
