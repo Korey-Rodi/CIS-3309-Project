@@ -22,11 +22,11 @@ namespace CIS_3309_Term_Project
         //returns dataset info so we don't have to rewrite this on every sql involved method
         private DataSet AssetRunQuery(string strSQL)
         {
-            myDataAdapter = new OleDbDataAdapter(strSQL, myConnection);
-            myDataSet = new DataSet("AssetTable");
-            myDataAdapter.Fill(myDataSet, "AssetTable");
+                myDataAdapter = new OleDbDataAdapter(strSQL, myConnection);
+                myDataSet = new DataSet("AssetTable");
+                myDataAdapter.Fill(myDataSet, "AssetTable");
+                return myDataSet;
 
-            return myDataSet;
         }
         private void UserExecuteQuery(String strSQL)
         {
@@ -79,17 +79,29 @@ namespace CIS_3309_Term_Project
         }
         public bool CheckInAsset(Asset asset)
         {
-            int AssetID = asset.AssetID;
-            UserExecuteQuery("UPDATE Assets SET State = 'In_Stock', AssignedUserID =  NULL " + "WHERE AssetID = " + AssetID + ";");
-            return true;
+            if (asset.AssetState.Equals(Asset.State.In_Use))
+            {
+                int AssetID = asset.AssetID;
+                UserExecuteQuery("UPDATE Assets SET State = 'In_Stock', AssignedUserID =  NULL " + "WHERE AssetID = " + AssetID + ";");
+                return true;
+            } else
+            {
+                return false;
+            }
         }
         public bool CheckOutAsset(Asset asset, User user)
         {
             int AssetID = asset.AssetID;
             int UserID = user.UserID;
-            // We need to pass the user and set assign the assigned user to the this asset
-            UserExecuteQuery("UPDATE Assets SET State = 'In_Use', AssignedUserID = " + UserID + " WHERE AssetID = " + AssetID + ";");
-            return true;
+            if (asset.AssetState.Equals(Asset.State.In_Stock))
+            {
+                // We need to pass the user and set assign the assigned user to the this asset
+                UserExecuteQuery("UPDATE Assets SET State = 'In_Use', AssignedUserID = " + UserID + " WHERE AssetID = " + AssetID + ";");
+                return true;
+            } else
+            {
+                return false;
+            }
         }
         public List<Asset> LoadAssets()
         {

@@ -470,6 +470,7 @@
             this.Controls.Add(this.lblModel);
             this.Font = new System.Drawing.Font("Ebrima", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Name = "frmAssetView";
+            this.ShowIcon = false;
             this.Text = "Asset Manager System - Asset View";
             this.Load += new System.EventHandler(this.frmAssetView_Load);
             ((System.ComponentModel.ISupportInitialize)(this.pbxProfile)).EndInit();
