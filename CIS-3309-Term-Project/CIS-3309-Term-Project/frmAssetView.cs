@@ -33,7 +33,13 @@ namespace CIS_3309_Term_Project
             try
             {
                 Asset.State newState = (Asset.State)cboState.SelectedIndex;
-
+                //assigned user = state saved as In_Use
+                bool stateForced = false;
+                if (txtAssignedUserID.Text != "" && txtAssignedUserID.Text != "No Assigned User" && newState != Asset.State.In_Use)
+                {
+                    newState = Asset.State.In_Use;
+                    stateForced = true;
+                }
                 //updates date ONLY if state change
                 if (newState != currentAsset.AssetState)
                 {
@@ -78,7 +84,14 @@ namespace CIS_3309_Term_Project
                     currentAsset.AssignedUserId = userId;
                 }
                 myAssetController.EditAsset(currentAsset);
-                MessageBox.Show("Asset saved.", "Save Asset");
+                if (stateForced)
+                {
+                    MessageBox.Show("Asset saved, but state was changed to In_Use because it is currently assigned to a user.", "Save Asset");
+                }
+                else
+                {
+                    MessageBox.Show("Asset saved.", "Save Asset");
+                }
                 this.Close();
             }
             catch (OleDbException ex)

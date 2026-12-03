@@ -89,14 +89,18 @@ namespace CIS_3309_Term_Project
             txtUrl.Text = currentUser.ProfilePicture;
             List<Asset> assets = AssetCollection.LoadMyDevices(currentUser);
             dgvMyAssets.DataSource = assets;
-            //throws an error but still works
+            //
+            //only load picture if the user has one
             try
             {
-                pbxProfile.Load(currentUser.ProfilePicture);
+                if (currentUser.ProfilePicture != null && currentUser.ProfilePicture.Length > 0)
+                {
+                    pbxProfile.Load(currentUser.ProfilePicture);
+                }
             }
             catch (SystemException ex)
             {
-                MessageBox.Show("Error: " + ex.Message);
+                MessageBox.Show("Could not load image: " + ex.Message);
             }
         }
 
